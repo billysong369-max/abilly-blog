@@ -5,10 +5,17 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  wide?: boolean;
 }
-const { title, description } = Astro.props;
-const pageTitle = title ? `${title} – ${SITE.title}` : SITE.title;
+const { title, description, wide } = Astro.props;
+const pageTitle = title ? `${title} - ${SITE.title}` : `${SITE.title} - 个人博客`;
 const pageDesc = description ?? SITE.description;
+const path = Astro.url.pathname;
+const navItems = [
+  { href: '/', label: '首页', active: path === '/' },
+  { href: '/blog/', label: '博客', active: path.startsWith('/blog') || path.startsWith('/posts') || path.startsWith('/tags') },
+  { href: '/contact/', label: '联系', active: path.startsWith('/contact') },
+];
 ---
 
 <!doctype html>
@@ -19,24 +26,107 @@ const pageDesc = description ?? SITE.description;
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>" />
+    <script is:inline>
+      (function () {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
   </head>
   <body>
-    <div class="wrap">
-      <header class="site">
-        <h1><a href="/">{SITE.title}</a></h1>
-        <p class="subtitle">{SITE.subtitle}</p>
-        <nav class="main">
-          <a href="/">首页</a>
-          <a href="/tags/">标签</a>
-          <a href="/about/">关于</a>
-        </nav>
-      </header>
-      <main>
+    <nav class="nav">
+      <div class="nav__container">
+        <a href="/" class="nav__logo">Billy.</a>
+        <button class="nav__toggle" aria-label="菜单">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="nav__links">
+          {navItems.map((item) => (
+            <li>
+              <a href={item.href} class:list={['nav__link', { active: item.active }]}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+
+    <main class="main">
+      <div class={wide ? 'container--wide' : 'container'}>
         <slot />
-      </main>
-      <footer class="site">
-        © {new Date().getFullYear()} {SITE.author} · abilly.top
-      </footer>
-    </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>&copy; {new Date().getFullYear()} Billy. Built with Astro.</p>
+    </footer>
+
+    <button class="theme-toggle" aria-label="切换深色/浅色模式">
+      <svg class="theme-toggle__icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"></svg>
+    </button>
+
+    <script is:inline>
+      (function () {
+        'use strict';
+        // 深色/浅色模式切换
+        var themeToggle = document.querySelector('.theme-toggle');
+        var themeIcon = document.querySelector('.theme-toggle__icon');
+        function updateThemeIcon() {
+          if (!themeIcon) return;
+          if (document.documentElement.getAttribute('data-theme') === 'dark') {
+            themeIcon.innerHTML = '<circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+          } else {
+            themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+          }
+        }
+        updateThemeIcon();
+        if (themeToggle) {
+          themeToggle.addEventListener('click', function () {
+            var newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            if (themeIcon) {
+              themeIcon.classList.add('theme-toggle__icon--rotate');
+              setTimeout(function () { themeIcon.classList.remove('theme-toggle__icon--rotate'); }, 500);
+            }
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon();
+          });
+          var lastScrollY = window.scrollY;
+          var scrollTimer = null;
+          window.addEventListener('scroll', function () {
+            if (window.scrollY > lastScrollY && window.scrollY > 100) {
+              themeToggle.classList.add('theme-toggle--hidden');
+            } else {
+              themeToggle.classList.remove('theme-toggle--hidden');
+            }
+            lastScrollY = window.scrollY;
+            if (scrollTimer) clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(function () { themeToggle.classList.remove('theme-toggle--hidden'); }, 600);
+          }, { passive: true });
+        }
+        // 移动端汉堡菜单
+        var navToggle = document.querySelector('.nav__toggle');
+        var navLinksContainer = document.querySelector('.nav__links');
+        if (navToggle && navLinksContainer) {
+          navToggle.addEventListener('click', function () {
+            navToggle.classList.toggle('active');
+            navLinksContainer.classList.toggle('nav__links--open');
+          });
+          navLinksContainer.querySelectorAll('.nav__link').forEach(function (link) {
+            link.addEventListener('click', function () {
+              navToggle.classList.remove('active');
+              navLinksContainer.classList.remove('nav__links--open');
+            });
+          });
+        }
+        // 导航栏滚动阴影
+        var nav = document.querySelector('.nav');
+        if (nav) {
+          var handleScroll = function () { nav.classList.toggle('nav--scrolled', window.scrollY > 0); };
+          window.addEventListener('scroll', handleScroll, { passive: true });
+          handleScroll();
+        }
+      })();
+    </script>
   </body>
 </html>

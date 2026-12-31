@@ -1,10 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { INTERESTS } from '../../site.config';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  // 文章标签 + 干点事标签都生成页面，没文章的标签显示空状态，不 404
+  const tags = [...new Set([...posts.flatMap((p) => p.data.tags), ...INTERESTS.flatMap((g) => g.tags)])];
   return tags.map((tag) => ({
     params: { tag },
     props: {
@@ -17,21 +19,25 @@ export async function getStaticPaths() {
 
 const { tag } = Astro.params;
 const { posts } = Astro.props;
-const fmt = (d: Date) =>
-  d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title={`标签：${tag}`}>
-  <h1>标签：{tag}</h1>
-  {
-    posts.map((post) => (
-      <div class="post-item">
-        <h2>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-        </h2>
-        <div class="post-meta">{fmt(post.data.pubDate)}</div>
-        {post.data.description && <p class="post-desc">{post.data.description}</p>}
-      </div>
-    ))
-  }
+<BaseLayout title={`标签：${tag}`} wide>
+  <div class="page-header">
+    <h1>标签：{tag}</h1>
+    <p><a href="/blog/">&larr; 返回博客</a></p>
+  </div>
+  {posts.length > 0 ? (
+    <div class="article-list">
+      {posts.map((post) => (
+        <a href={`/posts/${post.id}/`} class="article-card">
+          <h2 class="article-card__title">{post.data.title}</h2>
+          {post.data.description && <p class="article-card__excerpt">{post.data.description}</p>}
+          <div class="article-card__meta"><span>{fmt(post.data.pubDate)}</span></div>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <p class="tag-empty">这个标签下还没有文章</p>
+  )}
 </BaseLayout>

@@ -1,34 +1,102 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { INTERESTS } from '../site.config';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
-const fmt = (d: Date) =>
-  d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+const latest = posts.slice(0, 5);
+const fmtMonth = (d: Date) =>
+  `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 ---
 
 <BaseLayout>
-  {
-    posts.map((post) => (
-      <div class="post-item">
-        <h2>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-        </h2>
-        <div class="post-meta">{fmt(post.data.pubDate)}</div>
-        {post.data.description && <p class="post-desc">{post.data.description}</p>}
-        {post.data.tags.length > 0 && (
-          <p>
-            {post.data.tags.map((tag) => (
-              <a class="tag" href={`/tags/${tag}/`}>
-                {tag}
-              </a>
-            ))}
-          </p>
-        )}
+  <!-- 地球online计时器（左上角固定） -->
+  <div class="game-counter">
+    <p class="game-counter__label">地球online 游戏时长</p>
+    <div class="game-counter__time">
+      <div class="game-counter__unit">
+        <span class="game-counter__number" id="gc-days">0</span>
+        <span class="game-counter__unit-label">days</span>
       </div>
-    ))
-  }
-  {posts.length === 0 && <p>还没有文章，去 /admin 写第一篇吧。</p>}
+      <div class="game-counter__unit">
+        <span class="game-counter__number" id="gc-hours">00</span>
+        <span class="game-counter__unit-label">hours</span>
+      </div>
+      <div class="game-counter__unit">
+        <span class="game-counter__number" id="gc-minutes">00</span>
+        <span class="game-counter__unit-label">minutes</span>
+      </div>
+      <div class="game-counter__unit">
+        <span class="game-counter__number" id="gc-seconds">00</span>
+        <span class="game-counter__unit-label">seconds</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1 class="hero__title">Hi，我是 Billy</h1>
+    <p class="hero__subtitle">高中生 / wlsa29'</p>
+    <p class="hero__bio">一个普通的高中生，不喜欢上学，活着玩的。</p>
+    <div class="hero__actions">
+      <a href="/blog/" class="btn btn-primary">查看我的博客</a>
+      <a href="/contact/" class="btn btn-outline">联系我</a>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section>
+    <h2 class="section-title">干点事</h2>
+    <div class="skills-grid">
+      {INTERESTS.map((group) => (
+        <div class="skill-card">
+          <h3 class="skill-card__title">{group.title}</h3>
+          <div class="skill-card__list">
+            {group.tags.map((tag) => (
+              <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="skill-card__item skill-card__item--link">{tag}</a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section>
+    <h2 class="section-title">最新文章</h2>
+    <div class="latest-posts">
+      {latest.map((post) => (
+        <a href={`/posts/${post.id}/`} class="latest-post">
+          <span class="latest-post__title">{post.data.title}</span>
+          <span class="latest-post__date">{fmtMonth(post.data.pubDate)}</span>
+        </a>
+      ))}
+      {latest.length === 0 && <p>还没有文章。</p>}
+      <a href="/blog/" class="latest-posts__more">查看全部文章 &rarr;</a>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var gcDays = document.getElementById('gc-days');
+      if (!gcDays) return;
+      var gcHours = document.getElementById('gc-hours');
+      var gcMinutes = document.getElementById('gc-minutes');
+      var gcSeconds = document.getElementById('gc-seconds');
+      var gcStartDate = new Date(2010, 10, 29, 8, 24, 0);
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+      function updateGameCounter() {
+        var diff = Math.floor((new Date() - gcStartDate) / 1000);
+        gcDays.textContent = Math.floor(diff / 86400);
+        gcHours.textContent = pad(Math.floor((diff % 86400) / 3600));
+        gcMinutes.textContent = pad(Math.floor((diff % 3600) / 60));
+        gcSeconds.textContent = pad(diff % 60);
+      }
+      updateGameCounter();
+      setInterval(updateGameCounter, 1000);
+    })();
+  </script>
 </BaseLayout>

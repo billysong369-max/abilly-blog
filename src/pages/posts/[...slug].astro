@@ -9,26 +9,26 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const fmt = (d: Date) =>
-  d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article>
-    <h1>{post.data.title}</h1>
-    <div class="post-meta">{fmt(post.data.pubDate)}</div>
-    {
-      post.data.tags.length > 0 && (
-        <p>
+  <article class="post">
+    <a href="/blog/" class="post__back">&larr; 返回博客</a>
+    <header class="post__header">
+      <h1 class="post__title">{post.data.title}</h1>
+      <div class="post__meta">
+        <span>{fmt(post.data.pubDate)}</span>
+      </div>
+      {post.data.tags.length > 0 && (
+        <p class="post-tags">
           {post.data.tags.map((tag) => (
-            <a class="tag" href={`/tags/${tag}/`}>
-              {tag}
-            </a>
+            <a class="tag tag--link" href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
           ))}
         </p>
-      )
-    }
-    <div class="content">
+      )}
+    </header>
+    <div class="post__body">
       <Content />
     </div>
   </article>

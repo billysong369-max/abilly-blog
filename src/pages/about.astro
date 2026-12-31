@@ -3,15 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="关于">
-  <article>
-    <h1>关于我</h1>
-    <div class="content">
-      <p>我是 Billy，16 岁，住在上海。</p>
-      <p>
-        2027 年初我要去加拿大 Oakville 读高中。这个博客用来记录出发前的准备、
-        到加拿大之后的生活，还有我感兴趣的东西：篮球、AI、计算机和工程。
-      </p>
-      <p>（这页内容在 src/pages/about.astro 里，想改就改这里，或者让 Muse 帮你改。）</p>
+  <article class="post">
+    <header class="post__header">
+      <h1 class="post__title">关于我</h1>
+    </header>
+    <div class="post__body">
+      <p>Hi，我是 Billy，高中生 / wlsa29'。</p>
+      <p>一个普通的高中生，不喜欢上学，活着玩的。</p>
+      <p>想联系我去 <a href="/contact/">联系页</a>。</p>
     </div>
   </article>
 </BaseLayout>

@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { INTERESTS } from '../site.config';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+// Tags 面板：干点事标签 + 文章实际用到的标签
+const panelTags = [...new Set([...INTERESTS.flatMap((g) => g.tags), ...posts.flatMap((p) => p.data.tags)])];
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="博客" description="Billy 的博客文章列表 - 生活记录与想法。" wide>
+  <div class="page-header">
+    <h1>博客</h1>
+    <p>记录我的生活与想法</p>
+  </div>
+
+  <div class="article-list" id="articleList">
+    {posts.map((post) => (
+      <a href={`/posts/${post.id}/`} class="article-card" data-tags={post.data.tags.join(',')}>
+        <h2 class="article-card__title">{post.data.title}</h2>
+        {post.data.description && <p class="article-card__excerpt">{post.data.description}</p>}
+        <div class="article-card__meta">
+          <span>{fmt(post.data.pubDate)}</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <p class="article-list__empty" id="emptyNotice" style="display: none;">这个标签下还没有文章</p>
+
+  <div class="tag-panel" id="tagPanel">
+    <button class="tag-panel__toggle" id="tagPanelToggle">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <span>Tags</span>
+    </button>
+    <div class="tag-panel__list" id="tagPanelList">
+      <button class="tag-panel__item tag-panel__item--active" data-tag="all">全部</button>
+      {panelTags.map((tag) => (
+        <button class="tag-panel__item" data-tag={tag}>{tag}</button>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var tagPanel = document.getElementById('tagPanel');
+      if (!tagPanel) return;
+      var tagPanelToggle = document.getElementById('tagPanelToggle');
+      var filterButtons = tagPanel.querySelectorAll('.tag-panel__item');
+      var articleCards = document.querySelectorAll('.article-card');
+      var emptyNotice = document.getElementById('emptyNotice');
+      tagPanelToggle.addEventListener('click', function () {
+        tagPanel.classList.toggle('tag-panel--open');
+      });
+      function filterArticles(tag) {
+        var visibleCount = 0;
+        articleCards.forEach(function (card) {
+          var tagList = (card.getAttribute('data-tags') || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+          if (tag === 'all' || tagList.indexOf(tag) !== -1) {
+            card.style.display = '';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+        if (emptyNotice) emptyNotice.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+      function setActiveButton(tag) {
+        filterButtons.forEach(function (btn) {
+          btn.classList.toggle('tag-panel__item--active', btn.getAttribute('data-tag') === tag);
+        });
+      }
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tag = btn.getAttribute('data-tag');
+          setActiveButton(tag);
+          filterArticles(tag);
+          window.history.replaceState(null, '', tag === 'all' ? '/blog/' : '/blog/?tag=' + encodeURIComponent(tag));
+        });
+      });
+      var tagParam = new URLSearchParams(window.location.search).get('tag');
+      if (tagParam) {
+        setActiveButton(tagParam);
+        filterArticles(tagParam);
+        tagPanel.classList.add('tag-panel--open');
+      }
+    })();
+  </script>
+</BaseLayout>

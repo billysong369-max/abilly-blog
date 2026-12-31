@@ -1,9 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { INTERESTS } from '../../site.config';
 
 const posts = await getCollection('posts', ({ data }) => !data.draft);
 const counts = new Map<string, number>();
+for (const tag of INTERESTS.flatMap((g) => g.tags)) counts.set(tag, 0);
 for (const post of posts) {
   for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
 }
@@ -11,15 +13,12 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
 <BaseLayout title="标签">
-  <h1>标签</h1>
+  <div class="page-header">
+    <h1>标签</h1>
+  </div>
   <p>
-    {
-      tags.map(([tag, count]) => (
-        <a class="tag" href={`/tags/${tag}/`}>
-          {tag} ({count})
-        </a>
-      ))
-    }
+    {tags.map(([tag, count]) => (
+      <a class="tag tag--link" href={`/tags/${tag}/`}>{tag} ({count})</a>
+    ))}
   </p>
-  {tags.length === 0 && <p>还没有标签。</p>}
 </BaseLayout>
