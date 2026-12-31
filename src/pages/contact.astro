@@ -29,8 +29,8 @@ const email = 'billysong716@gmail.com';
 
   <hr class="divider" />
 
-  <!-- 留言表单：FormSubmit 免费转发到邮箱（首次提交需在邮箱里点激活链接） -->
-  <form class="contact-form" id="contactForm">
+  <!-- 留言表单：FormSubmit 经典 POST 转发到邮箱（首次提交需在邮箱里点激活链接） -->
+  <form class="contact-form" id="contactForm" action={`https://formsubmit.co/${email}`} method="POST">
     <h2>或者直接给我留言</h2>
     <div class="form-group">
       <label for="name">你的名字</label>
@@ -45,6 +45,9 @@ const email = 'billysong716@gmail.com';
       <textarea id="message" name="message" class="form-input" placeholder="想说点什么..." required></textarea>
     </div>
     <input type="hidden" name="_subject" value="abilly.top 新留言" />
+    <input type="hidden" name="_template" value="table" />
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="_next" value="https://abilly.top/contact/?sent=1" />
     <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
     <button type="submit" class="btn btn-primary form-submit">发送</button>
     <div class="form-notice" id="formNotice"></div>
@@ -74,41 +77,12 @@ const email = 'billysong716@gmail.com';
           }
         });
       }
-      // 留言表单：AJAX 提交到 FormSubmit，失败时降级 mailto
-      var form = document.getElementById('contactForm');
+      // 留言表单：经典 POST 到 FormSubmit，成功后跳回 ?sent=1 显示提示
       var notice = document.getElementById('formNotice');
-      if (form) {
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var btn = form.querySelector('.form-submit');
-          btn.disabled = true;
-          btn.textContent = '发送中...';
-          var data = Object.fromEntries(new FormData(form).entries());
-          fetch('https://formsubmit.co/ajax/' + email, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(data),
-          })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              if (res && (res.success === 'true' || res.success === true)) {
-                notice.textContent = '感谢留言！已经发到我的邮箱了。';
-                notice.classList.remove('form-notice--error');
-                form.reset();
-              } else {
-                throw new Error('submit failed');
-              }
-            })
-            .catch(function () {
-              notice.innerHTML = '发送失败了，可以直接发邮件到 <a href="mailto:' + email + '">' + email + '</a>';
-              notice.classList.add('form-notice--error');
-            })
-            .finally(function () {
-              notice.style.display = 'block';
-              btn.disabled = false;
-              btn.textContent = '发送';
-            });
-        });
+      if (notice && new URLSearchParams(window.location.search).get('sent') === '1') {
+        notice.textContent = '留言已发送，谢谢';
+        notice.classList.remove('form-notice--error');
+        notice.style.display = 'block';
       }
     })();
   </script>
