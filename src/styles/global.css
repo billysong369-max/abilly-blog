@@ -1,0 +1,65 @@
+:root {
+  --text: #24292f;
+  --muted: #6a737d;
+  --link: #0969da;
+  --border: #e1e4e8;
+  --bg: #ffffff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.75;
+  font-size: 16px;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+header.site { padding: 48px 0 24px; border-bottom: 1px solid var(--border); }
+header.site h1 { margin: 0; font-size: 2rem; font-weight: 700; }
+header.site h1 a { color: var(--text); }
+header.site .subtitle { color: var(--muted); margin: 4px 0 16px; }
+nav.main a { margin-right: 18px; color: var(--text); font-size: 0.95rem; }
+
+main { padding: 32px 0 48px; }
+.post-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.post-item h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.post-item h2 a { color: var(--text); }
+.post-meta { color: var(--muted); font-size: 0.875rem; }
+.post-desc { margin: 8px 0 0; color: #444; }
+.tag {
+  display: inline-block; margin-right: 8px; padding: 1px 10px;
+  border: 1px solid var(--border); border-radius: 999px;
+  font-size: 0.8rem; color: var(--muted);
+}
+.tag:hover { color: var(--link); border-color: var(--link); text-decoration: none; }
+
+article h1 { font-size: 1.9rem; line-height: 1.35; margin: 0 0 8px; }
+article .content { margin-top: 28px; }
+article .content img { max-width: 100%; height: auto; border-radius: 6px; }
+article .content pre {
+  background: #f6f8fa; padding: 14px; border-radius: 6px;
+  overflow-x: auto; font-size: 0.875rem; line-height: 1.55;
+}
+article .content code {
+  background: #f6f8fa; padding: 2px 5px; border-radius: 4px; font-size: 0.9em;
+}
+article .content pre code { background: none; padding: 0; }
+article .content blockquote {
+  margin: 0; padding: 0 16px; color: var(--muted);
+  border-left: 3px solid var(--border);
+}
+
+footer.site {
+  border-top: 1px solid var(--border); padding: 24px 0 40px;
+  color: var(--muted); font-size: 0.875rem;
+}
+@media (max-width: 600px) {
+  header.site { padding-top: 32px; }
+  header.site h1 { font-size: 1.6rem; }
+  article h1 { font-size: 1.5rem; }
+}

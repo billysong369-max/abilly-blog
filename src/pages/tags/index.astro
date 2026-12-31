@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="标签">
+  <h1>标签</h1>
+  <p>
+    {
+      tags.map(([tag, count]) => (
+        <a class="tag" href={`/tags/${tag}/`}>
+          {tag} ({count})
+        </a>
+      ))
+    }
+  </p>
+  {tags.length === 0 && <p>还没有标签。</p>}
+</BaseLayout>

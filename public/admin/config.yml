@@ -1,0 +1,28 @@
+# Sveltia CMS 后台配置
+# ⚠️ 部署前必须改：把下面的 repo 改成你的 GitHub 仓库，格式 用户名/仓库名
+backend:
+  name: github
+  repo: billysong369-max/abilly-blog
+  branch: main
+  auth_methods: [token]
+
+site_url: https://abilly.top
+locale: zh_Hans
+
+media_folder: public/images
+public_folder: /images
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - { label: 摘要（首页显示，可不填）, name: description, widget: text, required: false }
+      - { label: 发布日期, name: pubDate, widget: datetime, format: "YYYY-MM-DD" }
+      - { label: 标签, name: tags, widget: list, default: [], required: false }
+      - { label: 草稿（勾上就不公开）, name: draft, widget: boolean, default: false, required: false }
+      - { label: 正文, name: body, widget: markdown }
