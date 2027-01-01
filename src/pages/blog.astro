@@ -2,13 +2,14 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { INTERESTS } from '../site.config';
+import { formatPubDate } from '../utils/date';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 // Tags 面板：干点事标签 + 文章实际用到的标签
 const panelTags = [...new Set([...INTERESTS.flatMap((g) => g.tags), ...posts.flatMap((p) => p.data.tags)])];
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const fmt = (d: Date, hasTime: boolean) => formatPubDate(d, hasTime);
 ---
 
 <BaseLayout title="博客" description="Billy 的博客文章列表 - 生活记录与想法。" wide>
@@ -23,7 +24,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
         <h2 class="article-card__title">{post.data.title}</h2>
         {post.data.description && <p class="article-card__excerpt">{post.data.description}</p>}
         <div class="article-card__meta">
-          <span>{fmt(post.data.pubDate)}</span>
+          <span>{fmt(post.data.pubDate, post.data.pubDateHasTime)}</span>
         </div>
       </a>
     ))}
